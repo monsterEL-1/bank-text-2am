@@ -16,6 +16,18 @@ ENTRY_TEXT = (
     "I'm your bank account \u2014 the only thing they focused was me, on you."
 )
 
+# Revision pass after the first local run: keep two runner-up lines in the
+# repo so the choice is auditable, and pick the first candidate that passes
+# the gate mirror. The winner above beat these on specificity (exact time,
+# price and balance) and on the snap-shut ending.
+CANDIDATES = (
+    ENTRY_TEXT,
+    "2:07 AM: $89.00 of 'emotional support' candles. Balance: $64.31. "
+    "I'm your bank account, and I am not emotionally supported.",
+    "2:41 AM: You tipped a vending machine $20. Balance: $91.17. "
+    "I'm your bank account. It says thanks. I say nothing.",
+)
+
 OUTPUT_DIR = "/output"
 OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
 MAX_ENTRY_CHARS = 179
@@ -29,8 +41,13 @@ def validate_entry(text: str) -> None:
 
 
 def render_entry() -> str:
-    validate_entry(ENTRY_TEXT)
-    return ENTRY_TEXT + "\n"
+    for candidate in CANDIDATES:
+        try:
+            validate_entry(candidate)
+        except AssertionError:
+            continue
+        return candidate + "\n"
+    raise AssertionError("no candidate passed the gate mirror")
 
 
 def main() -> None:
